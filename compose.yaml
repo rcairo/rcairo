@@ -48,17 +48,6 @@ services:
     command:
       /rcairo/dockerfiles/run-test.sh
 
-  debian-11:
-    build:
-      context: .
-      dockerfile: dockerfiles/debian.dockerfile
-      args:
-        VERSION: "11"
-    volumes:
-      - .:/rcairo:delegated
-    command:
-      /rcairo/dockerfiles/run-test.sh
-
   debian-12:
     build:
       context: .
