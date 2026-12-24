@@ -527,6 +527,8 @@ cr_surface_finish (VALUE self)
 {
   cairo_surface_t *surface;
   rb_cairo__io_callback_closure_t *closure;
+  VALUE error = Qnil;
+  cairo_status_t status;
 
   surface = _SELF;
   closure = cairo_surface_get_user_data (surface, &cr_closure_key);
@@ -534,11 +536,17 @@ cr_surface_finish (VALUE self)
   cairo_surface_finish (surface);
   cairo_surface_set_user_data (surface, &cr_finished_key, (void *)CR_TRUE, NULL);
   cairo_surface_set_user_data (surface, &cr_object_holder_key, NULL, NULL);
-  RTYPEDDATA_DATA (self) = NULL;
 
-  if (closure && !NIL_P (closure->error))
-    rb_exc_raise (closure->error);
-  rb_cairo_surface_check_status (surface);
+  /* The closure may be freed with the surface. */
+  if (closure)
+    error = closure->error;
+  status = cairo_surface_status (surface);
+  RTYPEDDATA_DATA (self) = NULL;
+  cr_surface_destroy_raw (surface);
+
+  if (!NIL_P (error))
+    rb_exc_raise (error);
+  rb_cairo_check_status (status);
 
   return self;
 }
